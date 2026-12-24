@@ -15,6 +15,9 @@
       · 페이지 로드 시 4종 서체 document.fonts.load 프리로드 + To/본문/From/라벨/완료카드/PNG 전체 즉시 적용.
   v5.1: 제미나이팀 수채화 엽서 스킨 2종 추가 — hanok(겨울밤 한옥 돌담길)·hearth(따뜻한 아궁이와 차),
       Step 4 선택지 5종 · Step 5/6 배너 · 900x1200 PNG 상단 영역에 비율 보존(contain)으로 배치.
+  v5.2: hanok·hearth 를 상단 박스 배너에서 **엽서 전체 배경(Full-bleed)**으로 개편 — 종이(#F6F1E7)에
+      수채화가 테두리 없이 스며들고(CSS mask-image 페이드 + Canvas destination-in 페이드),
+      hanok 은 그림이 좌상단·글씨는 하단, hearth 는 그림이 우하단·글씨는 좌상단에 올라가고 From. 은 좌하단 서명.
   Palette: Deep Forest #1E3A2F · Warm Ivory #F6F1E7 · Antique Gold #C5A059 · Amber Lantern #E2A857
   Paper grain: inline SVG feTurbulence data URI (offline-safe).
   Senior-friendly (4060+): 16~20px body, >=4.5:1 contrast, >=44~48px touch targets.
@@ -271,6 +274,14 @@ html, body {
   background: #fff; border: 1px solid rgba(197, 160, 89, 0.4); flex-shrink: 0;
 }
 .skin-thumb.photo { background: #F2ECDD; }
+/* v5.2: 수채화 스킨 썸네일도 3:4 미니 엽서 전체 배경 비율 그대로 (hanok=좌상단 · hearth=우하단) */
+.skin-thumb.mini-postcard {
+  width: 62px; height: 82px; border-radius: 9px; object-fit: contain;
+  background-color: #F6F1E7; background-repeat: no-repeat;
+  border: 1px solid rgba(197, 160, 89, 0.5); flex-shrink: 0;
+}
+.skin-thumb.mini-postcard.hanok { background-size: 100% auto; background-position: left top; }
+.skin-thumb.mini-postcard.hearth { background-size: 104% auto; background-position: right bottom; }
 .skin-thumb-css {
   width: 74px; height: 74px; border-radius: 12px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
@@ -314,6 +325,54 @@ html, body {
 .pc-art img { width: 100%; height: 100%; object-fit: contain; }
 .pc-art img.cover { object-fit: contain; object-position: center; }
 
+/* ---------- v5.2 Full-bleed watercolor skins (hanok · hearth) ----------
+   상단 그림 박스(.pc-art) 없이 수채화가 엽서(3:4) 전체 배경으로 스며든다.
+   hanok  : 그림이 좌상단 → 아래로 부드럽게 페이드, 글씨는 하단 종이 여백에.
+   hearth : 그림이 우하단 모서리 → 글씨는 좌상단, From. 은 좌하단 서명(아궁이·찻잔과 겹치지 않게). */
+.postcard-face.skin-photo { background: #F6F1E7; }
+.pc-bg {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  overflow: hidden; border-radius: inherit;
+}
+.pc-bg[hidden] { display: none; }
+.pc-bg img {
+  position: absolute; display: block; max-width: none; height: auto;
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
+.postcard-face.skin-photo .pc-inner { z-index: 1; }
+.postcard-face.skin-photo .pc-art { display: none; }
+
+/* hanok — 좌상단 수채화, 하단 30% 는 종이로 페이드 */
+.postcard-face.skin-hanok .pc-bg img {
+  left: 0; top: 0; width: 100%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, rgba(0,0,0,0) 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 70%, rgba(0,0,0,0) 100%);
+}
+.postcard-face.skin-hanok .pc-art + .pc-row,
+.postcard-face.skin-hanok .pc-art + .result-meta { margin-top: auto; }
+.postcard-face.skin-hanok .input-msg { flex: 0 0 auto; height: 28%; min-height: 0; }
+.postcard-face.skin-hanok .result-body { flex: 0 0 auto; height: 31%; }
+
+/* hearth — 우하단 수채화(상·좌측 가장자리 페이드 + 하단 푸터용 종이 페이드) */
+.postcard-face.skin-hearth .pc-bg img {
+  right: 0; bottom: 0; width: 104%;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000 10%), linear-gradient(to right, rgba(0,0,0,0) 0%, #000 12%);
+          mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000 10%), linear-gradient(to right, rgba(0,0,0,0) 0%, #000 12%);
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+}
+.postcard-face.skin-hearth .pc-bg::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 13%;
+  background: linear-gradient(to top, rgba(246,241,231,1) 0%, rgba(246,241,231,0.94) 30%, rgba(246,241,231,0) 100%);
+}
+.postcard-face.skin-hearth .pc-art + .pc-row,
+.postcard-face.skin-hearth .pc-art + .result-meta { margin-top: 5%; }
+.postcard-face.skin-hearth .input-msg { flex: 0 0 auto; height: 37%; min-height: 0; }
+.postcard-face.skin-hearth .result-body { flex: 0 0 auto; height: 42%; }
+.postcard-face.skin-hearth .from-row { width: 62%; }
+.postcard-face.skin-hearth .pc-foot { margin-top: auto; }
+.postcard-face.skin-hearth #resFrom { text-align: left; }
+
 .pc-row { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 42px; }
 .field-label {
   flex: 0 0 auto; min-width: 38px;
@@ -347,6 +406,7 @@ html, body {
   padding: 0 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+#resFrom { text-align: right; }
 .result-body {
   flex: 1 1 auto; min-height: 0;
   margin: 4px 0; padding: 0 2px;
@@ -621,14 +681,14 @@ html, body {
           </div>
         </button>
         <button class="skin-card" data-skin="hanok">
-          <img class="skin-thumb photo" src="skin_hanok.jpg" alt="겨울밤 한옥 돌담길 수채화">
+          <div class="skin-thumb mini-postcard hanok" role="img" aria-label="겨울밤 한옥 돌담길 수채화 엽서" style="background-image:url('skin_hanok.jpg')"></div>
           <div>
             <div class="choice-title">겨울밤 한옥 돌담길</div>
             <div class="choice-sub">눈 내린 기와 돌담길과 등불 빛의 수채화 엽서</div>
           </div>
         </button>
         <button class="skin-card" data-skin="hearth">
-          <img class="skin-thumb photo" src="skin_hearth.jpg" alt="따뜻한 아궁이와 차 수채화">
+          <div class="skin-thumb mini-postcard hearth" role="img" aria-label="따뜻한 아궁이와 차 수채화 엽서" style="background-image:url('skin_hearth.jpg')"></div>
           <div>
             <div class="choice-title">따뜻한 아궁이와 차</div>
             <div class="choice-sub">아궁이 불빛과 김이 오르는 차 한 잔의 수채화</div>
@@ -641,6 +701,7 @@ html, body {
     <!-- Step 5: Write & Free Stickers -->
     <section class="step paper-mode" id="step5">
       <div class="postcard-face" id="postcardFace">
+        <div class="pc-bg" id="editBg" aria-hidden="true" hidden><img alt=""></div>
         <div class="pc-inner">
           <div class="pc-brand">시골살이 그린 포스트</div>
           <div class="pc-art" id="bannerPreview"></div>
@@ -650,7 +711,7 @@ html, body {
           </div>
           <textarea class="input-msg" id="inputMsg" maxlength="150" placeholder="여기를 눌러 마음을 적어 보세요 (최대 150자)"></textarea>
           <div class="char-count"><span id="charCount">0</span>/150</div>
-          <div class="pc-row">
+          <div class="pc-row from-row">
             <span class="field-label">From.</span>
             <input class="input-line" id="inputFrom" type="text" placeholder="보내는 사람" maxlength="24">
           </div>
@@ -731,12 +792,13 @@ html, body {
       <p class="step-desc">이미지로 저장하거나 문구를 복사해 카톡 친구에게 보내 보세요</p>
 
       <div class="postcard-face result-card" id="resultCard">
+        <div class="pc-bg" id="resultBg" aria-hidden="true" hidden><img alt=""></div>
         <div class="pc-inner">
           <div class="pc-brand">시골살이 그린 포스트</div>
           <div class="pc-art" id="resultBanner"></div>
           <div class="result-meta" id="resTo">To.</div>
           <div class="result-body" id="resBody"></div>
-          <div class="result-meta" id="resFrom" style="text-align:right;">From.</div>
+          <div class="result-meta" id="resFrom">From.</div>
           <div class="pc-foot">tumblbug.com/sigolsari_book</div>
         </div>
         <div class="sticker-layer readonly" id="resultStickerLayer" aria-hidden="true"></div>
@@ -1241,10 +1303,6 @@ function bannerMarkup(skin) {
   if (skin === 'calli') {
     return '<img class="cover" src="art_main.png" alt="한현숙 작가 캘리 원화">';
   }
-  if (PHOTO_SKINS[skin]) {
-    // 수채화 스킨: 원본 3:2 비율과 여백을 그대로 살려 object-fit:contain 으로 상단 배너에 배치
-    return '<img class="cover" src="' + PHOTO_SKINS[skin] + '" alt="' + PHOTO_SKIN_ALT[skin] + '">';
-  }
   if (skin === 'deepgreen') {
     return '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#1E3A2F,#2C5543);color:#E2B872;font-family:Hahmlet,serif;text-align:center;padding:0 10px;">'
       + '<div style="font-size:21px;font-weight:700;">시골살이 그린 포스트</div>'
@@ -1255,9 +1313,33 @@ function bannerMarkup(skin) {
     + '<div style="font-size:21px;font-weight:700;">2026 – 2027</div>'
     + '<div style="font-size:13px;color:#4B5A50;font-weight:400;">마음을 전하는 한지 엽서</div></div>';
 }
-function updateBannerPreview(el) {
-  el.innerHTML = bannerMarkup(state.skin);
-  el.classList.toggle('photo', !!PHOTO_SKINS[state.skin]);
+
+/* v5.2: 스킨을 엽서 카드 전체에 적용 — 수채화(hanok·hearth)는 상단 박스 대신
+   .pc-bg 배경 레이어로 전체 배경에 깔고 .pc-art 박스는 감춘다. */
+function applySkinToFace(cardEl, artEl) {
+  const skin = state.skin;
+  const isPhoto = !!PHOTO_SKINS[skin];
+  if (cardEl) {
+    cardEl.classList.remove('skin-photo', 'skin-hanok', 'skin-hearth');
+    if (isPhoto) cardEl.classList.add('skin-photo', 'skin-' + skin);
+    const bg = cardEl.querySelector('.pc-bg');
+    const bgImg = bg ? bg.querySelector('img') : null;
+    if (bg && bgImg) {
+      if (isPhoto) {
+        bgImg.src = PHOTO_SKINS[skin];
+        bgImg.alt = PHOTO_SKIN_ALT[skin];
+        bg.hidden = false;
+      } else {
+        bg.hidden = true;
+        bgImg.removeAttribute('src');
+        bgImg.alt = '';
+      }
+    }
+  }
+  if (artEl) {
+    artEl.innerHTML = isPhoto ? '' : bannerMarkup(skin);
+    artEl.classList.toggle('photo', isPhoto);
+  }
 }
 
 /* ---------- Recommendations ---------- */
@@ -1295,7 +1377,7 @@ document.getElementById('btnBack').onclick = () => goStep(Math.max(1, state.step
 document.getElementById('btnStoryNext').onclick = () => goStep(3);
 document.getElementById('btnToNext').onclick = () => goStep(4);
 document.getElementById('btnSkinNext').onclick = () => {
-  updateBannerPreview(document.getElementById('bannerPreview'));
+  applySkinToFace(document.getElementById('postcardFace'), document.getElementById('bannerPreview'));
   renderStickerLayers();
   renderRecItems();
   goStep(5);
@@ -1499,6 +1581,53 @@ function fitSingleLine(ctx, text, maxWidth, weight, family, startSize, minSize) 
   return { text: t + '…', font: ctx.font, width: ctx.measureText(t + '…').width };
 }
 
+/* v5.2: 수채화 일러스트를 엽서 전체 배경으로 — CSS mask-image 와 같은 위치·페이드.
+   hanok  : 좌상단 (900x600), 하단 30% 페이드 → 종이로 스며듬
+   hearth : 우하단 (104%), 상단 10%·좌측 12% 페이드, 하단 푸터 자리에는 종이 스크럽 */
+function drawBleedArt(ctx, W, H, skin, img) {
+  const iw = img.naturalWidth, ih = img.naturalHeight;
+  const oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+  const octx = oc.getContext('2d');
+  let dx, dy, dw, dh;
+  if (skin === 'hanok') {
+    dw = W; dh = W * ih / iw; dx = 0; dy = 0;
+    octx.drawImage(img, dx, dy, dw, dh);
+  } else { // hearth
+    dw = W * 1.04; dh = dw * ih / iw; dx = W - dw; dy = H - dh;
+    octx.drawImage(img, dx, dy, dw, dh);
+  }
+  octx.globalCompositeOperation = 'destination-in';
+  if (skin === 'hanok') {
+    // 세로 그라데이션 하나로 전체 캔버스를 덮어야(destination-in) 상단이 지워지지 않는다
+    const g = octx.createLinearGradient(0, 0, 0, dy + dh);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(0.70, 'rgba(0,0,0,1)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    octx.fillStyle = g; octx.fillRect(0, 0, W, H);
+  } else {
+    // 상단 10% 페이드 (전체 캔버스를 덮는 세로 그라데이션)
+    let g = octx.createLinearGradient(0, dy, 0, dy + dh * 0.10);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+    octx.fillStyle = g; octx.fillRect(0, 0, W, H);
+    // 좌측 12% 페이드 (누적 destination-in → 알파 곱)
+    g = octx.createLinearGradient(dx, 0, dx + dw * 0.12, 0);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+    octx.fillStyle = g; octx.fillRect(0, 0, W, H);
+  }
+  octx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(oc, 0, 0);
+
+  if (skin === 'hearth') {
+    // 하단 푸터(tumblbug URL) 자리를 종이로 부드럽게 스크럽 — CSS .pc-bg::after 와 동일
+    const band = Math.round(H * 0.13);
+    const g = ctx.createLinearGradient(0, H, 0, H - band);
+    g.addColorStop(0, 'rgba(246,241,231,1)');
+    g.addColorStop(0.3, 'rgba(246,241,231,0.94)');
+    g.addColorStop(1, 'rgba(246,241,231,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, H - band, W, band);
+  }
+}
+
 async function generatePng(toTxt, msgTxt, fromTxt) {
   try { await ensureFontsReady(); } catch (e) {}
 
@@ -1509,9 +1638,16 @@ async function generatePng(toTxt, msgTxt, fromTxt) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
 
-  /* Base paper + grain + frame */
+  /* Base paper + grain */
   ctx.fillStyle = '#F6F1E7'; ctx.fillRect(0, 0, W, H);
   drawGrain(ctx, W, H);
+
+  /* v5.2: 수채화 스킨은 테두리 박스 없이 엽서 전체 배경으로 먼저 칠한다 */
+  if (PHOTO_SKINS[state.skin] && artImg && artImg.naturalWidth) {
+    drawBleedArt(ctx, W, H, state.skin, artImg);
+  }
+
+  /* Frame */
   ctx.strokeStyle = '#1E3A2F'; ctx.lineWidth = 10; ctx.strokeRect(24, 24, W - 48, H - 48);
   ctx.strokeStyle = '#C5A059'; ctx.lineWidth = 2; ctx.strokeRect(40, 40, W - 80, H - 80);
 
@@ -1556,22 +1692,12 @@ async function generatePng(toTxt, msgTxt, fromTxt) {
     ctx.fillStyle = '#E2B872'; ctx.font = '700 19px Pretendard, sans-serif';
     ctx.fillText('2026  ·  MERRY CHRISTMAS', W / 2, py + 268);
     toY = 572; msgTop = 606; msgH = 440;
-  } else if (PHOTO_SKINS[state.skin]) {
-    // 수채화 스킨 2종(hanok·hearth) — 3:2 원화 비율과 여백을 그대로 보존해 상단 영역에 contain 배치
-    const py = 104, ph = 485;
-    ctx.save();
-    roundRectPath(ctx, PX, py, PW, ph, 16); ctx.clip();
-    ctx.fillStyle = '#F2ECDD'; ctx.fillRect(PX, py, PW, ph);
-    if (artImg && artImg.naturalWidth) {
-      const iw = artImg.naturalWidth, ih = artImg.naturalHeight;
-      const scale = Math.min(PW / iw, ph / ih);
-      const dw = iw * scale, dh = ih * scale;
-      ctx.drawImage(artImg, PX + (PW - dw) / 2, py + (ph - dh) / 2, dw, dh);
-    }
-    ctx.restore();
-    ctx.strokeStyle = '#C5A059'; ctx.lineWidth = 2;
-    roundRectPath(ctx, PX, py, PW, ph, 16); ctx.stroke();
-    toY = 651; msgTop = 685; msgH = 350;
+  } else if (state.skin === 'hanok') {
+    // v5.2 전체 배경: 그림은 좌상단(위에서 drawBleedArt), 글씨는 하단 종이 여백에
+    toY = 660; msgTop = 684; msgH = 342;
+  } else if (state.skin === 'hearth') {
+    // v5.2 전체 배경: 그림은 우하단, 글씨는 좌상단에 시원하게
+    toY = 232; msgTop = 268; msgH = 456;
   } else { // hanji — warm ivory unlettered paper
     const py = 104, ph = 276;
     ctx.fillStyle = '#EFE8D8'; ctx.fillRect(PX, py, PW, ph);
@@ -1598,13 +1724,19 @@ async function generatePng(toTxt, msgTxt, fromTxt) {
   ctx.font = fit.font; ctx.fillStyle = '#1B2A22'; ctx.textAlign = 'left';
   fit.lines.forEach((ln, i) => ctx.fillText(ln, PX, msgTop + 40 + i * fit.lh));
 
-  /* From. — right aligned, fitted (선택한 글씨체) */
-  const fromFit = fitSingleLine(ctx, 'From. ' + fromTxt, PW, state.fontWeight, state.canvasFont, 36, 24);
-  ctx.font = fromFit.font; ctx.fillStyle = '#1E3A2F'; ctx.textAlign = 'right';
-  const fromY = 1094;
-  ctx.fillText(fromFit.text, PX + PW, fromY);
+  /* From. — 기본·hanok: 오른쪽 아래 / hearth: 아궁이·찻잔과 겹치지 않는 좌하단 서명 (선택한 글씨체) */
+  const fromLeft = (state.skin === 'hearth');
+  const fromMaxW = fromLeft ? 460 : PW;
+  const fromY = fromLeft ? 840 : 1094;
+  const fromFit = fitSingleLine(ctx, 'From. ' + fromTxt, fromMaxW, state.fontWeight, state.canvasFont, 36, 24);
+  ctx.font = fromFit.font; ctx.fillStyle = '#1E3A2F'; ctx.textAlign = fromLeft ? 'left' : 'right';
+  ctx.fillText(fromFit.text, fromLeft ? PX : PX + PW, fromY);
   ctx.strokeStyle = 'rgba(197,160,89,0.85)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(PX + PW - Math.min(PW, Math.max(200, fromFit.width)), fromY + 16); ctx.lineTo(PX + PW, fromY + 16); ctx.stroke();
+  const fromRuleW = Math.min(fromMaxW, Math.max(200, fromFit.width));
+  ctx.beginPath();
+  if (fromLeft) { ctx.moveTo(PX, fromY + 16); ctx.lineTo(PX + fromRuleW, fromY + 16); }
+  else { ctx.moveTo(PX + PW - fromRuleW, fromY + 16); ctx.lineTo(PX + PW, fromY + 16); }
+  ctx.stroke();
 
   /* Footer URL */
   ctx.textAlign = 'center'; ctx.fillStyle = '#4B5A50'; ctx.font = '22px Pretendard, sans-serif';
@@ -1652,7 +1784,7 @@ document.getElementById('btnFinish').onclick = async () => {
 
   goStep('drop');
 
-  updateBannerPreview(document.getElementById('resultBanner'));
+  applySkinToFace(document.getElementById('resultCard'), document.getElementById('resultBanner'));
   document.getElementById('resTo').textContent = 'To. ' + toTxt;
   document.getElementById('resBody').textContent = msgTxt;
   document.getElementById('resFrom').textContent = 'From. ' + fromTxt;
