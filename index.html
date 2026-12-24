@@ -775,6 +775,7 @@ document.querySelectorAll('#skinList .skin-card').forEach(btn => {
 });
 
 const inputMsg = document.getElementById('inputMsg');
+inputMsg.style.fontFamily = state.font;
 inputMsg.oninput = () => { document.getElementById('charCount').textContent = inputMsg.value.length; };
 
 document.querySelectorAll('#fontStrip .chip').forEach(btn => {
@@ -807,6 +808,9 @@ document.querySelectorAll('#recTabs .rec-tab').forEach(tab => {
 });
 
 async function generatePng(toTxt, msgTxt, fromTxt) {
+  if (document.fonts && document.fonts.load) {
+    try { await document.fonts.load('40px "' + state.canvasFont + '"', msgTxt); } catch(e) {}
+  }
   if (document.fonts && document.fonts.ready) {
     try { await document.fonts.ready; } catch(e) {}
   }
