@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#142A21">
 <title>시골살이 그린 포스트</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Hahmlet:wght@400;600;700&family=Nanum+Brush+Script&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
@@ -411,6 +409,12 @@ html, body {
   border-radius: 12px; border: 1px solid var(--line); margin-bottom: 12px;
   -webkit-touch-callout: default; user-select: auto;
 }
+.copy-fallback-text {
+  width: 100%; min-height: 190px; border: 1.5px solid #9A9F93; border-radius: 12px;
+  padding: 12px 14px; font-size: 16px; line-height: 1.55; color: var(--ink);
+  background: #fff; resize: none; text-align: left;
+  -webkit-user-select: text; user-select: text;
+}
 .toast {
   position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
   background: var(--forest); color: #F3DDA8; padding: 13px 22px;
@@ -533,7 +537,7 @@ html, body {
 
       <div class="strip-label">글씨체 고르기</div>
       <div class="chip-strip" id="fontStrip">
-        <button class="chip active" data-font="'Nanum Pen', 'Nanum Pen Script', cursive" data-canvas="Nanum Pen Script">나눔손글씨 펜</button>
+        <button class="chip active" data-font="'Nanum Pen', 'Nanum Pen Script', cursive" data-canvas="Nanum Pen">나눔손글씨 펜</button>
         <button class="chip" data-font="'Nanum Brush Script', cursive" data-canvas="Nanum Brush Script">나눔붓체</button>
         <button class="chip" data-font="'Gaegu', cursive" data-canvas="Gaegu">개구쟁이체</button>
         <button class="chip" data-font="'Hahmlet', serif" data-canvas="Hahmlet">함렛 명조</button>
@@ -630,6 +634,18 @@ html, body {
   </div>
 </div>
 
+<!-- Copy fallback (in-app browsers where clipboard is blocked) -->
+<div class="modal-backdrop" id="copyModal">
+  <div class="modal-sheet">
+    <h3>문구를 길게 눌러 복사해 주세요</h3>
+    <p>아래 글을 꾹 누르고 ‘모두 선택 → 복사’를 누르면 카톡에 붙여넣을 수 있어요.</p>
+    <textarea class="copy-fallback-text" id="copyFallbackText" readonly></textarea>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+      <button class="btn-outline" id="btnCloseCopy">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -665,7 +681,7 @@ let state = {
   toType: "special",
   skin: "calli",
   font: "'Nanum Pen', 'Nanum Pen Script', cursive",
-  canvasFont: "Nanum Pen Script",
+  canvasFont: "Nanum Pen",
   sticker: "",
   recCat: "thanks",
   soundOn: false,
@@ -983,7 +999,7 @@ function wrapText(ctx, text, maxWidth) {
 function fitMessage(ctx, text, maxWidth, maxHeight, family, startSize, minSize) {
   let size = startSize, lines = [], lh = 0;
   while (size >= minSize) {
-    ctx.font = `${size}px "${family}", 'Nanum Pen Script', Pretendard, sans-serif`;
+    ctx.font = `${size}px "${family}", "Nanum Pen Script", Pretendard, sans-serif`;
     lines = wrapText(ctx, text, maxWidth);
     lh = Math.round(size * 1.42);
     if (lines.length * lh <= maxHeight) break;
@@ -1021,7 +1037,11 @@ function fitSingleLine(ctx, text, maxWidth, weight, family, startSize, minSize) 
 
 async function generatePng(toTxt, msgTxt, fromTxt) {
   try {
-    if (document.fonts && document.fonts.load) await document.fonts.load(`40px "${state.canvasFont}"`, msgTxt);
+    if (document.fonts && document.fonts.load) {
+      for (const fam of Array.from(new Set([state.canvasFont, 'Nanum Pen', 'Nanum Pen Script']))) {
+        try { await document.fonts.load(`40px "${fam}"`, msgTxt); } catch (e) {}
+      }
+    }
   } catch (e) {}
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
 
@@ -1166,17 +1186,40 @@ document.getElementById('btnCloseModal').onclick = () => {
   document.getElementById('saveModal').classList.remove('open');
 };
 
+function legacyCopy(txt) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
 document.getElementById('btnCopyKakao').onclick = async () => {
   const to = document.getElementById('resTo').textContent;
   const body = document.getElementById('resBody').textContent;
   const from = document.getElementById('resFrom').textContent;
   const txt = `${to}\n\n${body}\n\n${from}\n\n🎄 나도 그린 포스트 엽서 쓰기:\nhttps://jaylee-mi.github.io/sigol-green-post/`;
+  let copied = false;
   try {
-    await navigator.clipboard.writeText(txt);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt);
+      copied = true;
+    }
+  } catch (e) {}
+  if (!copied) copied = legacyCopy(txt);
+  if (copied) {
     showToast('카톡·문자용 문구가 복사되었어요!');
-  } catch (e) {
-    showToast('문구를 길게 눌러 복사해 주세요');
+  } else {
+    document.getElementById('copyFallbackText').value = txt;
+    document.getElementById('copyModal').classList.add('open');
+    showToast('아래 문구를 길게 눌러 복사해 주세요');
   }
+};
+document.getElementById('btnCloseCopy').onclick = () => {
+  document.getElementById('copyModal').classList.remove('open');
 };
 
 document.getElementById('btnWriteAnother').onclick = () => {
