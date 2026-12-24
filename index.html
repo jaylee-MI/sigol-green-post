@@ -13,6 +13,8 @@
   v4: 제미나이팀 수채화 에셋 미려화 완결판 (팔레트·수채화 봉투·스티커·P0 GP-01~03 유지)
   v5: <audio> 실음원 2곡 재생/전환/볼륨 페이드 · Pointer Events 드래그 스티커(이동/크기/회전/삭제/다중배치)
       · 페이지 로드 시 4종 서체 document.fonts.load 프리로드 + To/본문/From/라벨/완료카드/PNG 전체 즉시 적용.
+  v5.1: 제미나이팀 수채화 엽서 스킨 2종 추가 — hanok(겨울밤 한옥 돌담길)·hearth(따뜻한 아궁이와 차),
+      Step 4 선택지 5종 · Step 5/6 배너 · 900x1200 PNG 상단 영역에 비율 보존(contain)으로 배치.
   Palette: Deep Forest #1E3A2F · Warm Ivory #F6F1E7 · Antique Gold #C5A059 · Amber Lantern #E2A857
   Paper grain: inline SVG feTurbulence data URI (offline-safe).
   Senior-friendly (4060+): 16~20px body, >=4.5:1 contrast, >=44~48px touch targets.
@@ -258,21 +260,24 @@ html, body {
 }
 
 /* ---------- Step 4: Card skin selector ---------- */
-.skin-grid { display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
+.skin-grid { display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center; }
 .skin-card {
   border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: var(--ink);
-  padding: 14px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left;
+  padding: 10px 12px; display: flex; align-items: center; gap: 13px; cursor: pointer; text-align: left;
 }
 .skin-card.selected { border-color: var(--forest); background: #E9F0E8; box-shadow: 0 0 0 3px rgba(30, 58, 47, 0.16); }
 .skin-thumb {
-  width: 84px; height: 84px; border-radius: 12px; object-fit: contain;
+  width: 74px; height: 74px; border-radius: 12px; object-fit: contain;
   background: #fff; border: 1px solid rgba(197, 160, 89, 0.4); flex-shrink: 0;
 }
+.skin-thumb.photo { background: #F2ECDD; }
 .skin-thumb-css {
-  width: 84px; height: 84px; border-radius: 12px; flex-shrink: 0;
+  width: 74px; height: 74px; border-radius: 12px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Hahmlet', serif; font-size: 14px; font-weight: 700; text-align: center;
+  font-family: 'Hahmlet', serif; font-size: 13px; font-weight: 700; text-align: center;
 }
+.skin-card .choice-title { font-size: 17px; margin-bottom: 2px; }
+.skin-card .choice-sub { font-size: 14px; line-height: 1.38; }
 
 /* ---------- Postcard face (Step 5 write & Step 6 result share one 3:4 box) ----------
    Sticker coordinates are % of this box, which is exactly the 900x1200 PNG box. */
@@ -305,6 +310,7 @@ html, body {
   display: flex; align-items: center; justify-content: center;
   background: #ffffff; border: 1px solid rgba(197, 160, 89, 0.45);
 }
+.pc-art.photo { background: #F2ECDD; }
 .pc-art img { width: 100%; height: 100%; object-fit: contain; }
 .pc-art img.cover { object-fit: contain; object-position: center; }
 
@@ -612,6 +618,20 @@ html, body {
           <div>
             <div class="choice-title">따뜻한 미색 한지 무지</div>
             <div class="choice-sub">손글씨와 마음이 가장 도드라지는 단정한 엽서</div>
+          </div>
+        </button>
+        <button class="skin-card" data-skin="hanok">
+          <img class="skin-thumb photo" src="skin_hanok.jpg" alt="겨울밤 한옥 돌담길 수채화">
+          <div>
+            <div class="choice-title">겨울밤 한옥 돌담길</div>
+            <div class="choice-sub">눈 내린 기와 돌담길과 등불 빛의 수채화 엽서</div>
+          </div>
+        </button>
+        <button class="skin-card" data-skin="hearth">
+          <img class="skin-thumb photo" src="skin_hearth.jpg" alt="따뜻한 아궁이와 차 수채화">
+          <div>
+            <div class="choice-title">따뜻한 아궁이와 차</div>
+            <div class="choice-sub">아궁이 불빛과 김이 오르는 차 한 잔의 수채화</div>
           </div>
         </button>
       </div>
@@ -1211,13 +1231,19 @@ function loadImage(src) {
   });
 }
 function preloadAll() {
-  ['art_main.png'].concat(Object.values(STICKERS).map(s => s.src)).forEach(s => loadImage(s));
+  ['art_main.png', 'skin_hanok.jpg', 'skin_hearth.jpg'].concat(Object.values(STICKERS).map(s => s.src)).forEach(s => loadImage(s));
 }
 
 /* ---------- Banners / previews ---------- */
+const PHOTO_SKINS = { hanok: 'skin_hanok.jpg', hearth: 'skin_hearth.jpg' };
+const PHOTO_SKIN_ALT = { hanok: '겨울밤 한옥 돌담길 수채화', hearth: '따뜻한 아궁이와 차 수채화' };
 function bannerMarkup(skin) {
   if (skin === 'calli') {
     return '<img class="cover" src="art_main.png" alt="한현숙 작가 캘리 원화">';
+  }
+  if (PHOTO_SKINS[skin]) {
+    // 수채화 스킨: 원본 3:2 비율과 여백을 그대로 살려 object-fit:contain 으로 상단 배너에 배치
+    return '<img class="cover" src="' + PHOTO_SKINS[skin] + '" alt="' + PHOTO_SKIN_ALT[skin] + '">';
   }
   if (skin === 'deepgreen') {
     return '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#1E3A2F,#2C5543);color:#E2B872;font-family:Hahmlet,serif;text-align:center;padding:0 10px;">'
@@ -1231,6 +1257,7 @@ function bannerMarkup(skin) {
 }
 function updateBannerPreview(el) {
   el.innerHTML = bannerMarkup(state.skin);
+  el.classList.toggle('photo', !!PHOTO_SKINS[state.skin]);
 }
 
 /* ---------- Recommendations ---------- */
@@ -1476,7 +1503,8 @@ async function generatePng(toTxt, msgTxt, fromTxt) {
   try { await ensureFontsReady(); } catch (e) {}
 
   const W = 900, H = 1200;
-  const artImg = (state.skin === 'calli') ? await loadImage('art_main.png') : null;
+  const artImg = (state.skin === 'calli') ? await loadImage('art_main.png')
+    : (PHOTO_SKINS[state.skin] ? await loadImage(PHOTO_SKINS[state.skin]) : null);
 
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -1528,6 +1556,22 @@ async function generatePng(toTxt, msgTxt, fromTxt) {
     ctx.fillStyle = '#E2B872'; ctx.font = '700 19px Pretendard, sans-serif';
     ctx.fillText('2026  ·  MERRY CHRISTMAS', W / 2, py + 268);
     toY = 572; msgTop = 606; msgH = 440;
+  } else if (PHOTO_SKINS[state.skin]) {
+    // 수채화 스킨 2종(hanok·hearth) — 3:2 원화 비율과 여백을 그대로 보존해 상단 영역에 contain 배치
+    const py = 104, ph = 485;
+    ctx.save();
+    roundRectPath(ctx, PX, py, PW, ph, 16); ctx.clip();
+    ctx.fillStyle = '#F2ECDD'; ctx.fillRect(PX, py, PW, ph);
+    if (artImg && artImg.naturalWidth) {
+      const iw = artImg.naturalWidth, ih = artImg.naturalHeight;
+      const scale = Math.min(PW / iw, ph / ih);
+      const dw = iw * scale, dh = ih * scale;
+      ctx.drawImage(artImg, PX + (PW - dw) / 2, py + (ph - dh) / 2, dw, dh);
+    }
+    ctx.restore();
+    ctx.strokeStyle = '#C5A059'; ctx.lineWidth = 2;
+    roundRectPath(ctx, PX, py, PW, ph, 16); ctx.stroke();
+    toY = 651; msgTop = 685; msgH = 350;
   } else { // hanji — warm ivory unlettered paper
     const py = 104, ph = 276;
     ctx.fillStyle = '#EFE8D8'; ctx.fillRect(PX, py, PW, ph);
