@@ -5,9 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#142A21">
 <title>시골살이 그린 포스트</title>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Hahmlet:wght@400;600;700&family=Nanum+Brush+Script&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
+/* v5.3: 4종 서체 로컬 내장(woff2 서브셋 + 앱 동봉용 woff 폴백, KS X 1001 상용 한글 2,350자+ASCII+문장부호) — 외부 폰트 요청 0건, 즉시 로딩 */
+@font-face {
+  font-family: 'Nanum Pen Script';
+  src: url('fonts/NanumPenScript-Regular.woff2') format('woff2'), url('fonts/NanumPenScript-Regular.woff') format('woff');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Nanum Brush Script';
+  src: url('fonts/NanumBrushScript-Regular.woff2') format('woff2'), url('fonts/NanumBrushScript-Regular.woff') format('woff');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Gaegu';
+  src: url('fonts/Gaegu-Regular.woff2') format('woff2'), url('fonts/Gaegu-Regular.woff') format('woff');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Gaegu';
+  src: url('fonts/Gaegu-Bold.woff2') format('woff2'), url('fonts/Gaegu-Bold.woff') format('woff');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Hahmlet';
+  src: url('fonts/Hahmlet-Variable.woff2') format('woff2'), url('fonts/Hahmlet-Variable.woff') format('woff');
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
 /*
   그린 포스트 v5 — 실음원 BGM · 자유 배치 스티커 · 전체 서체 즉시 반영
   v4: 제미나이팀 수채화 에셋 미려화 완결판 (팔레트·수채화 봉투·스티커·P0 GP-01~03 유지)
@@ -18,6 +42,8 @@
   v5.2: hanok·hearth 를 상단 박스 배너에서 **엽서 전체 배경(Full-bleed)**으로 개편 — 종이(#F6F1E7)에
       수채화가 테두리 없이 스며들고(CSS mask-image 페이드 + Canvas destination-in 페이드),
       hanok 은 그림이 좌상단·글씨는 하단, hearth 는 그림이 우하단·글씨는 좌상단에 올라가고 From. 은 좌하단 서명.
+  v5.3: 4종 서체(Nanum Pen Script·Nanum Brush Script·Gaegu·Hahmlet)를 로컬 woff2 서브셋으로 내장(@font-face) —
+      Google Fonts·jsdelivr 외부 요청 제거(Pretendard는 'Pretendard' 앱 내장 이름 + 시스템 산세리프 폴백), 폰 브라우저에서도 즉시 로딩.
   Palette: Deep Forest #1E3A2F · Warm Ivory #F6F1E7 · Antique Gold #C5A059 · Amber Lantern #E2A857
   Paper grain: inline SVG feTurbulence data URI (offline-safe).
   Senior-friendly (4060+): 16~20px body, >=4.5:1 contrast, >=44~48px touch targets.
@@ -35,7 +61,7 @@
   --ink: #1B2A22;
   --muted: #4B5A50;
   --line: #D6CBB5;
-  /* 선택한 글씨체 (웹 표준 이름 + 앱 내장 이름 'Nanum Pen' 함께 매칭) */
+  /* 선택한 글씨체 (로컬 내장 @font-face 이름 'Nanum Pen Script' + 앱 내장 이름 'Nanum Pen' 함께 매칭) */
   --hand-font: 'Nanum Pen Script', 'Nanum Pen', cursive;
   --hand-weight: 400;
 }
@@ -46,7 +72,7 @@ html, body {
   min-height: 100dvh;
   background: radial-gradient(circle at 50% 18%, #234534 0%, #12261c 68%, #08130d 100%);
   color: var(--ink);
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   overflow-x: hidden;
 }
 
